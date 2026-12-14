@@ -25,7 +25,7 @@ def show_results(state: dict) -> None:
     print(f"Requires manual price/status review: {len(manual)}; rejected: {len(rejected)}")
     print(f"\nSelected {len(selected)} lowest-priced eligible listings for email drafts:")
     for item in selected:
-        print(f"  ${item['asking_price_usd']:>10,.0f}  {item['title']}  [{item['source']}]")
+        print(f"  ${item['asking_price']:>10,.0f}  {item['title']}")
     if manual:
         print("\nManual review sample (first 10):")
         for item in manual[:10]:
@@ -55,11 +55,11 @@ def ask_human(drafts: list[dict]) -> list[dict]:
         if choice.startswith("e"):
             subject = input("New subject (Enter to keep original): ").strip() or draft["subject"]
             body = read_body(draft["body"])
-            decisions.append({"listing_key": draft["listing_key"], "action": "edit", "subject": subject, "body": body})
+            decisions.append({"listing_url": draft["listing_url"], "action": "edit", "subject": subject, "body": body})
         elif choice.startswith("a"):
-            decisions.append({"listing_key": draft["listing_key"], "action": "approve"})
+            decisions.append({"listing_url": draft["listing_url"], "action": "approve"})
         else:
-            decisions.append({"listing_key": draft["listing_key"], "action": "reject"})
+            decisions.append({"listing_url": draft["listing_url"], "action": "reject"})
     return decisions
 
 
@@ -70,14 +70,32 @@ def main() -> None:
     context = {"configurable": {"thread_id": run_id}}
     result = graph.invoke({"run_id": run_id, "listings_source": source}, context)
     show_results(result)
-    if "__interrupt__" in result:
-        drafts = result["__interrupt__"][0].value["drafts"]
-        result = graph.invoke(Command(resume=ask_human(drafts)), context)
-        count = sum(d.get("status") == "approved" for d in result["drafts"])
-        print(f"\nSaved {count} approved email draft(s) in outputs/. Nothing was emailed.")
+
+    eligible_count = len(result.get("eligible", []))
+    selected_count = len(result.get("selected", []))
+    draft_count = len(result.get("drafts", []))
+
+    approved_count = sum(
+        d.get("status") == "approved"
+        for d in result.get("drafts", [])
+    )
+
+    if approved_count:
+        print(
+            f"\nSubmitted {approved_count} business listing "
+            "drafts for email delivery."
+        )
+    elif not eligible_count:
+        print("\nNo eligible listings were found.")
+    elif not selected_count:
+        print("\nEligible listings found, but none were selected.")
     else:
-        print("\nNo eligible listings were selected for email drafting.")
-    print(f"Run {run_id} finished. Logs: logs/runs.jsonl")
+        print("\nListings were selected, but no drafts were approved.")
+
+    print(f"\nEligible: {eligible_count}")
+    print(f"Selected: {selected_count}")
+    print(f"Drafted: {draft_count}")
+    print(f"Approved: {approved_count}")
 
 
 if __name__ == "__main__":

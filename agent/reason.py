@@ -10,7 +10,7 @@ from agent.state import AgentState
 def reason_node(state: AgentState) -> dict:
     ranked = sorted(
         state.get("eligible", []),
-        key=lambda e: (float(e["asking_price_usd"]), (e.get("title") or "").casefold(), e["listing_key"]),
+        key=lambda e: (float(e["asking_price"]), (e.get("title") or "").casefold(), e["listing_url"]),
     )
     log_event(state["run_id"], "reason", "sorted_by_price", count=len(ranked))
     return {"ranked": ranked}

@@ -12,7 +12,7 @@ CLAUDE_MODEL = os.getenv("CLAUDE_MODEL", "claude-sonnet-5-5")
 GEMINI_MODEL = os.getenv("GEMINI_MODEL", "gemini-3.5-flash-lite")
 
 # Strictly less than this price; equal to the cap is excluded.
-MAX_ASKING_PRICE = int(os.getenv("MAX_ASKING_PRICE", "1000000"))
+MAX_ASKING_PRICE = int(os.getenv("MAX_ASKING_PRICE", "10000000"))
 # Generate this many drafts, selecting the lowest eligible asking prices first.
 MAX_DRAFTS = max(0, int(os.getenv("MAX_DRAFTS", "5")))
 

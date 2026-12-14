@@ -35,7 +35,7 @@ class RunRequest(BaseModel):
 
 
 class Decision(BaseModel):
-    listing_key: str = Field(min_length=1, max_length=1600)
+    listing_url: str = Field(min_length=1, max_length=1600)
     action: Literal["approve", "edit", "reject"]
     subject: str | None = Field(default=None, max_length=200)
     body: str | None = Field(default=None, max_length=6000)
